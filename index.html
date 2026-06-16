@@ -980,7 +980,18 @@
             if (isSignUpMode) {
                 auth.createUserWithEmailAndPassword(email, password)
                     .then((userCredential) => {
-                        showToast("Registrierung erfolgreich!");
+                        const user = userCredential.user;
+                        // ERGÄNZUNG: Account-Daten in der Realtime Database unter 'users' sichern
+                        db.ref(`users/${user.uid}`).set({
+                            email: user.email,
+                            registeredAt: new Date().toISOString()
+                        }).then(() => {
+                            showToast("Registrierung erfolgreich!");
+                        }).catch((dbErr) => {
+                            console.error("Fehler beim Speichern der Userdaten:", dbErr);
+                            // Registrierung war dennoch bei Auth erfolgreich, daher kein hatter Fehlerabbruch
+                            showToast("Registrierung erfolgreich!");
+                        });
                     })
                     .catch((error) => {
                         showModal({
