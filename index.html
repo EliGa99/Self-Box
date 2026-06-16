@@ -29,13 +29,37 @@
                         'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
                         'neon': '0 0 15px rgba(16, 185, 129, 0.4)',
                         'neon-blue': '0 0 15px rgba(59, 130, 246, 0.4)',
+                        'gift-3d': '0 20px 40px rgba(0,0,0,0.6), inset 0 -10px 20px rgba(0,0,0,0.3)',
+                        'lid-3d': '0 10px 20px rgba(0,0,0,0.4), inset 0 4px 5px rgba(255,255,255,0.2)'
+                    },
+                    keyframes: {
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(0deg) scale(1)' },
+                            '25%': { transform: 'rotate(-3deg) scale(1.02)' },
+                            '75%': { transform: 'rotate(3deg) scale(1.02)' },
+                        },
+                        lidFly: {
+                            '0%': { transform: 'translateY(0) rotate(0deg) scale(1)', opacity: '1' },
+                            '30%': { transform: 'translateY(-20mm) rotate(-5deg) scale(1.05)', opacity: '1' },
+                            '100%': { transform: 'translateY(-220px) rotate(45deg) scale(0.8)', opacity: '0' },
+                        },
+                        boxOpen: {
+                            '0%': { transform: 'scale(1) translateY(0)', opacity: '1' },
+                            '20%': { transform: 'scale(1.1) translateY(10px)', opacity: '1' },
+                            '100%': { transform: 'scale(0.5) translateY(100px)', opacity: '0' }
+                        }
+                    },
+                    animation: {
+                        wiggle: 'wiggle 0.6s ease-in-out infinite',
+                        lidFly: 'lidFly 1s forwards cubic-bezier(0.25, 1, 0.50, 1)',
+                        boxOpen: 'boxOpen 1s forwards cubic-bezier(0.25, 1, 0.50, 1)'
                     }
                 }
             }
         }
     </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Caveat:wght@700&display=swap');
         
         body {
             font-family: 'Inter', sans-serif;
@@ -57,9 +81,61 @@
         .gradient-rose { background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); }
         .gradient-amber { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); }
         .gradient-violet { background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%); }
+
+        /* Edle Geschenkpapier-Texturen mit Mustern */
+        .wrap-red { 
+            background-color: #991b1b; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='%23facc15' fill-opacity='0.15' d='M18 0l3.7 11.4h12l-9.7 7 3.7 11.4-9.7-7-9.7 7 3.7-11.4-9.7-7h12z'/%3E%3C/svg%3E");
+            background-size: 24px 24px;
+        }
+        .wrap-gold { 
+            background-color: #b45309; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M0 0h20v20H0zm20 20h20v20H20z'/%3E%3Cpath fill='%23ffffff' fill-opacity='0.04' d='M10 10h20v20H10z'/%3E%3C/svg%3E");
+        }
+        .wrap-blue { 
+            background-color: #1e3a8a; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='3' fill='%2338bdf8' fill-opacity='0.2'/%3E%3Cpath fill='%2338bdf8' fill-opacity='0.15' d='M18 4v8M18 24v8M4 18h8M24 18h8' stroke='%2338bdf8' stroke-opacity='0.2' stroke-width='1.5'/%3E%3C/svg%3E");
+            background-size: 28px 28px;
+        }
+        .wrap-pink { 
+            background-color: #831843; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23fbcfe8' fill-opacity='0.15' d='M16 29s-13-7.5-13-14.5C3 8.7 7.2 4.5 12.5 4.5c2.9 0 5.5 1.5 7 4 1.5-2.5 4.1-4 7-4 5.3 0 9.5 4.2 9.5 10C29 21.5 16 29 16 29z'/%3E%3C/svg%3E");
+            background-size: 24px 24px;
+        }
+        .wrap-green { 
+            background-color: #14532d; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath fill='%23facc15' fill-opacity='0.12' d='M20 0L40 20L20 40L0 20Z'/%3E%3C/svg%3E");
+        }
+
+        /* Seidenbänder und dreidimensionale Schleifen */
+        .ribbon-satin {
+            background: linear-gradient(90deg, #d97706 0%, #fef08a 30%, #f59e0b 50%, #fef08a 70%, #b45309 100%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Brief-Schriftart */
+        .font-handwritten {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Physischer Partikel-Effekt */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes particleAnimation {
+            0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate3d(var(--tx), var(--ty), 0) scale(var(--scale)) rotate(var(--rot)); opacity: 0; }
+        }
+
+        .animate-particle {
+            animation: particleAnimation var(--duration) cubic-bezier(0.1, 0.8, 0.25, 1) forwards;
+        }
     </style>
 </head>
-<body class="text-slate-100 flex flex-col justify-between antialiased selection:bg-emerald-500 selection:text-white">
+<body class="text-slate-100 flex flex-col justify-between antialiased selection:bg-emerald-500 selection:text-white relative">
 
     <!-- Header Navigation -->
     <header class="w-full max-w-5xl mx-auto px-4 py-6 flex items-center justify-between">
@@ -89,7 +165,7 @@
     </header>
 
     <!-- Hauptinhalt (Wechselbare Ansichten) -->
-    <main class="w-full max-w-md mx-auto px-4 py-8 flex-grow flex items-center justify-center">
+    <main class="w-full max-w-md mx-auto px-4 py-8 flex-grow flex items-center justify-center relative">
 
         <!-- ================= VIEW: HOME (Gutschein einlösen / suchen) ================= -->
         <section id="view-home" class="w-full space-y-8">
@@ -157,36 +233,149 @@
                 <p class="text-slate-400 text-xs">Gestalten Sie einen unvergesslichen Glücksmoment im Handumdrehen.</p>
             </div>
 
+            <!-- Vorlagen-Schnellauswahl -->
+            <div class="glass-card p-4 rounded-xl space-y-2">
+                <span class="block text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Schnelle Ideen-Vorlagen:
+                </span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="applyTemplate('Spieleabend', '1x toller Spieleabend mit deinen Lieblingssnacks', 'gamepad', 'gradient-indigo')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[10px] font-medium transition text-indigo-300 flex items-center gap-1">🎮 Spieleabend</button>
+                    <button onclick="applyTemplate('Eis essen gehen', 'Ein Riesenbecher Eis deiner Wahl mit Sahne & Streuseln', 'utensils', 'gradient-amber')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[10px] font-medium transition text-amber-300 flex items-center gap-1">🍦 Eis essen</button>
+                    <button onclick="applyTemplate('Hausaufgaben-Joker', 'Einmal komplette Hilfe bei einer schwierigen Hausaufgabe', 'help-circle', 'gradient-emerald')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[10px] font-medium transition text-emerald-300 flex items-center gap-1">📝 Hausaufgaben-Joker</button>
+                    <button onclick="applyTemplate('Kino & Popcorn', 'Gemeinsam einen Wunschfilm im Kino oder zu Hause ansehen', 'clapperboard', 'gradient-rose')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[10px] font-medium transition text-rose-300 flex items-center gap-1">🍿 Filmabend</button>
+                    <button onclick="applyTemplate('Fahrrad-Ausflug', 'Eine coole Radtour ins Grüne inklusive Picknick', 'bike', 'gradient-violet')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-[10px] font-medium transition text-violet-300 flex items-center gap-1">🚲 Radtour</button>
+                </div>
+            </div>
+
             <div class="glass-card p-6 rounded-2xl shadow-glass">
                 <form onsubmit="handleCreate(event)" class="space-y-4">
                     <div class="grid grid-cols-2 gap-4">
                         <div class="col-span-2">
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Einlöse-Code</label>
-                            <input type="text" id="add-code" required placeholder="z.B. MASSAGE-ZEIT" 
+                            <input type="text" id="add-code" required placeholder="z.B. MASSAGE-ZEIT" oninput="updateLivePreview()"
                                 class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white uppercase font-bold tracking-wider">
                         </div>
                         <div class="col-span-2">
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Name / Leistung</label>
-                            <input type="text" id="add-name" required placeholder="z.B. Ein Tag Wellness" 
+                            <input type="text" id="add-name" required placeholder="z.B. Ein Tag Wellness" oninput="updateLivePreview()"
                                 class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
                         </div>
                         <div class="col-span-2">
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Wert / Beschreibung</label>
-                            <input type="text" id="add-wert" required placeholder="z.B. 1x Ganzkörpermassage & Sekt" 
+                            <input type="text" id="add-wert" required placeholder="z.B. 1x Ganzkörpermassage & Sekt" oninput="updateLivePreview()"
                                 class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Schenkende/r</label>
-                            <input type="text" id="add-schenkender" required placeholder="Dein Name" 
+                            <input type="text" id="add-schenkender" required placeholder="Dein Name" oninput="updateLivePreview()"
                                 class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Gültig bis</label>
-                            <input type="text" id="add-ablauf" required placeholder="z.B. 31.12.2026" 
+                            <input type="text" id="add-ablauf" required placeholder="z.B. 31.12.2026" oninput="updateLivePreview()"
                                 class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
                         </div>
+
+                        <!-- Symbol / Icon Kategorieauswahl -->
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Themen-Symbol (Icon)</label>
+                            <div class="grid grid-cols-5 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="category-icon" value="gift" checked class="sr-only peer" onchange="updateLivePreview()">
+                                    <div class="p-2 rounded-lg bg-slate-950/50 hover:bg-slate-800 border-2 border-transparent peer-checked:border-emerald-500 text-slate-400 peer-checked:text-emerald-400 transition flex justify-center items-center">
+                                        <i data-lucide="gift" class="w-5 h-5"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="category-icon" value="gamepad" class="sr-only peer" onchange="updateLivePreview()">
+                                    <div class="p-2 rounded-lg bg-slate-950/50 hover:bg-slate-800 border-2 border-transparent peer-checked:border-emerald-500 text-slate-400 peer-checked:text-emerald-400 transition flex justify-center items-center">
+                                        <i data-lucide="gamepad" class="w-5 h-5"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="category-icon" value="utensils" class="sr-only peer" onchange="updateLivePreview()">
+                                    <div class="p-2 rounded-lg bg-slate-950/50 hover:bg-slate-800 border-2 border-transparent peer-checked:border-emerald-500 text-slate-400 peer-checked:text-emerald-400 transition flex justify-center items-center">
+                                        <i data-lucide="utensils" class="w-5 h-5"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="category-icon" value="clapperboard" class="sr-only peer" onchange="updateLivePreview()">
+                                    <div class="p-2 rounded-lg bg-slate-950/50 hover:bg-slate-800 border-2 border-transparent peer-checked:border-emerald-500 text-slate-400 peer-checked:text-emerald-400 transition flex justify-center items-center">
+                                        <i data-lucide="clapperboard" class="w-5 h-5"></i>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="category-icon" value="bike" class="sr-only peer" onchange="updateLivePreview()">
+                                    <div class="p-2 rounded-lg bg-slate-950/50 hover:bg-slate-800 border-2 border-transparent peer-checked:border-emerald-500 text-slate-400 peer-checked:text-emerald-400 transition flex justify-center items-center">
+                                        <i data-lucide="bike" class="w-5 h-5"></i>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Persönliche Herzensbotschaft -->
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-rose-300 uppercase tracking-wider mb-1.5">Persönliche Herzensbotschaft (Brief)</label>
+                            <textarea id="add-message" rows="3" placeholder="Schreibe ein paar liebe Worte... (z.B. Weil du der beste Freund bist!)" oninput="updateLivePreview()"
+                                class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition text-white text-sm resize-none"></textarea>
+                        </div>
+
+                        <!-- Geschenkverpackung aktivieren -->
+                        <div class="col-span-2">
+                            <div class="flex items-center gap-2 py-1">
+                                <input type="checkbox" id="add-wrapped" onchange="toggleWrapOptions(); updateLivePreview();" checked
+                                    class="w-4 h-4 text-emerald-500 bg-slate-950 border-slate-800 rounded focus:ring-emerald-500 focus:ring-2 focus:ring-offset-slate-900">
+                                <label for="add-wrapped" class="text-xs font-bold text-emerald-400 uppercase tracking-wider cursor-pointer">🎁 Als Überraschungs-Geschenk verpacken</label>
+                            </div>
+                        </div>
+
+                        <!-- Geschenkverpackung-Optionen -->
+                        <div id="wrap-options" class="col-span-2 space-y-3">
+                            <!-- NEU: Name des Empfängers für den Anhänger -->
+                            <div>
+                                <label class="block text-xs font-semibold text-rose-300 uppercase tracking-wider mb-1.5">Für wen ist das Geschenk? (Name auf Anhänger)</label>
+                                <input type="text" id="add-gift-recipient" placeholder="z.B. Lisa, Papa, Mama" oninput="updateLivePreview()"
+                                    class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition text-white text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Geschenkpapier-Muster</label>
+                                <div class="grid grid-cols-5 gap-2">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="wrap-color" value="wrap-red" checked class="sr-only peer" onchange="updateLivePreview()">
+                                        <div class="h-10 rounded-lg wrap-red border-2 border-transparent peer-checked:border-white transition flex flex-col items-center justify-center shadow-md">
+                                            <span class="text-[9px] text-white font-bold bg-black/40 px-1 rounded">Sterne</span>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="wrap-color" value="wrap-gold" class="sr-only peer" onchange="updateLivePreview()">
+                                        <div class="h-10 rounded-lg wrap-gold border-2 border-transparent peer-checked:border-white transition flex flex-col items-center justify-center shadow-md">
+                                            <span class="text-[9px] text-white font-bold bg-black/40 px-1 rounded">Glamour</span>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="wrap-color" value="wrap-blue" class="sr-only peer" onchange="updateLivePreview()">
+                                        <div class="h-10 rounded-lg wrap-blue border-2 border-transparent peer-checked:border-white transition flex flex-col items-center justify-center shadow-md">
+                                            <span class="text-[9px] text-white font-bold bg-black/40 px-1 rounded">Kristall</span>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="wrap-color" value="wrap-pink" class="sr-only peer" onchange="updateLivePreview()">
+                                        <div class="h-10 rounded-lg wrap-pink border-2 border-transparent peer-checked:border-white transition flex flex-col items-center justify-center shadow-md">
+                                            <span class="text-[9px] text-white font-bold bg-black/40 px-1 rounded">Herzen</span>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="wrap-color" value="wrap-green" class="sr-only peer" onchange="updateLivePreview()">
+                                        <div class="h-10 rounded-lg wrap-green border-2 border-transparent peer-checked:border-white transition flex flex-col items-center justify-center shadow-md">
+                                            <span class="text-[9px] text-white font-bold bg-black/40 px-1 rounded">Rauten</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                         
-                        <!-- NEU: Empfänger-E-Mail für das Account- & Freigabe-System -->
+                        <!-- Empfänger-E-Mail für das Account- & Freigabe-System -->
                         <div class="col-span-2">
                             <label class="block text-xs font-semibold text-indigo-300 uppercase tracking-wider mb-1.5">Empfänger E-Mail (Optional für Account-Freigabe)</label>
                             <div class="relative">
@@ -204,31 +393,31 @@
                         <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Farblayout (Farbverlauf)</label>
                         <div class="grid grid-cols-5 gap-2">
                             <label class="cursor-pointer">
-                                <input type="radio" name="gradient" value="gradient-emerald" checked class="sr-only peer">
+                                <input type="radio" name="gradient" value="gradient-emerald" checked class="sr-only peer" onchange="updateLivePreview()">
                                 <div class="h-10 rounded-lg gradient-emerald border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
                                     <i data-lucide="check" class="w-4 h-4 text-slate-950 opacity-0 peer-checked:opacity-100"></i>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="gradient" value="gradient-indigo" class="sr-only peer">
+                                <input type="radio" name="gradient" value="gradient-indigo" class="sr-only peer" onchange="updateLivePreview()">
                                 <div class="h-10 rounded-lg gradient-indigo border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
                                     <i data-lucide="check" class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100"></i>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="gradient" value="gradient-rose" class="sr-only peer">
+                                <input type="radio" name="gradient" value="gradient-rose" class="sr-only peer" onchange="updateLivePreview()">
                                 <div class="h-10 rounded-lg gradient-rose border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
                                     <i data-lucide="check" class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100"></i>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="gradient" value="gradient-amber" class="sr-only peer">
+                                <input type="radio" name="gradient" value="gradient-amber" class="sr-only peer" onchange="updateLivePreview()">
                                 <div class="h-10 rounded-lg gradient-amber border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
                                     <i data-lucide="check" class="w-4 h-4 text-slate-950 opacity-0 peer-checked:opacity-100"></i>
                                 </div>
                             </label>
                             <label class="cursor-pointer">
-                                <input type="radio" name="gradient" value="gradient-violet" class="sr-only peer">
+                                <input type="radio" name="gradient" value="gradient-violet" class="sr-only peer" onchange="updateLivePreview()">
                                 <div class="h-10 rounded-lg gradient-violet border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
                                     <i data-lucide="check" class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100"></i>
                                 </div>
@@ -244,6 +433,83 @@
                     </div>
                 </form>
             </div>
+
+            <!-- Interaktive Live-Vorschau Karte & Geschenkbox -->
+            <div class="space-y-4">
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">👁️ Echtzeit Live-Vorschau</span>
+                    <div class="flex gap-2" id="preview-tab-headers">
+                        <button onclick="togglePreviewTab('card')" id="tab-preview-card" class="px-2.5 py-1 bg-emerald-500 text-slate-950 rounded-full text-[10px] font-bold transition">Gutscheinkarte</button>
+                        <button onclick="togglePreviewTab('wrap')" id="tab-preview-wrap" class="px-2.5 py-1 bg-slate-800 text-slate-400 rounded-full text-[10px] font-bold transition">Geschenkverpackung</button>
+                    </div>
+                </div>
+
+                <!-- Preview: Gutscheinkarte -->
+                <div id="preview-tab-card-content" class="space-y-2">
+                    <div id="preview-card-outer" class="relative rounded-2xl shadow-2xl p-6 overflow-hidden transition-all duration-300 gradient-emerald">
+                        <div class="absolute inset-0 bg-black/10 backdrop-blur-[2px]"></div>
+                        <div class="relative z-10 flex flex-col justify-between h-full min-h-[220px]">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-white/70 block">SelfBox Gutschein</span>
+                                    <span id="preview-display-code" class="text-sm font-black tracking-widest text-white">CODE: MASSAGE-ZEIT</span>
+                                </div>
+                                <div class="p-2 bg-white/20 text-white rounded-lg" id="preview-display-icon">
+                                    <i data-lucide="gift" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="my-3 space-y-1">
+                                <p class="text-[10px] text-white/60 font-semibold uppercase tracking-wider">Wert & Leistung</p>
+                                <h2 id="preview-display-name" class="text-xl font-black text-white leading-tight">Ein Tag Wellness</h2>
+                                <p id="preview-display-wert" class="text-xs text-white/90">1x Ganzkörpermassage & Sekt</p>
+                            </div>
+                            <div class="border-t border-white/20 pt-3 grid grid-cols-2 gap-4 text-[10px]">
+                                <div>
+                                    <span class="text-white/60 block uppercase font-medium">Schenkende/r</span>
+                                    <span id="preview-display-schenkender" class="font-bold text-white text-xs">Dein Name</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-white/60 block uppercase font-medium">Gültig bis</span>
+                                    <span id="preview-display-ablauf" class="font-bold text-white text-xs">31.12.2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview: Geschenkbox Verpackung -->
+                <div id="preview-tab-wrap-content" class="hidden flex flex-col items-center justify-center py-6 bg-slate-900/40 rounded-2xl border border-slate-800 space-y-6 relative overflow-hidden h-[340px]">
+                    <!-- Mini-Geschenkbox -->
+                    <div id="preview-gift-wrapper" class="relative w-40 h-40">
+                        <!-- Deckel (Lid) -->
+                        <div id="preview-gift-lid" class="w-44 h-10 absolute -top-1 -left-2 rounded-t-lg shadow-lid-3d z-30 flex items-center justify-center transition-all duration-300">
+                            <!-- Schleife (Bow) -->
+                            <div class="w-10 h-10 rounded-full absolute -top-8 flex items-center justify-center">
+                                <div class="w-14 h-4 bg-gradient-to-r from-yellow-300 to-yellow-500 rounded-full rotate-45 absolute border border-yellow-200 shadow-md"></div>
+                                <div class="w-14 h-4 bg-gradient-to-r from-yellow-300 to-yellow-500 rounded-full -rotate-45 absolute border border-yellow-200 shadow-md"></div>
+                                <div class="w-6 h-6 bg-yellow-400 rounded-full border border-yellow-200 absolute shadow-inner"></div>
+                            </div>
+                            <!-- Deckel-Band -->
+                            <div class="w-8 h-full ribbon-satin"></div>
+                        </div>
+                        <!-- Box-Körper (Body) -->
+                        <div id="preview-gift-body" class="w-40 h-32 absolute bottom-0 rounded-b-lg shadow-gift-3d z-20 flex justify-center items-center overflow-hidden">
+                            <!-- Seidenbänder -->
+                            <div class="w-8 h-full ribbon-satin absolute"></div>
+                            <div class="w-full h-8 ribbon-satin absolute"></div>
+                        </div>
+                        <!-- Geschenkanhänger -->
+                        <div id="preview-gift-tag" class="absolute -right-4 top-14 bg-amber-50 text-slate-800 text-[8px] px-2.5 py-1 rounded shadow-md border border-amber-200 rotate-12 z-20 font-handwritten font-bold flex flex-col items-center justify-center">
+                            <span id="preview-tag-recipient" class="leading-none">Für dich!</span>
+                            <span id="preview-tag-sender" class="text-rose-600 block leading-none">--</span>
+                        </div>
+                    </div>
+                    
+                    <button type="button" onclick="simulatePreviewOpening()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/30 transition-all active:scale-95 z-40">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Animation testen
+                    </button>
+                </div>
+            </div>
             
             <div class="text-center">
                 <button onclick="showView('home')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
@@ -254,7 +520,45 @@
 
 
         <!-- ================= VIEW: RESULT (Gutschein-Ergebnis) ================= -->
-        <section id="view-result" class="w-full hidden space-y-6">
+        <section id="view-result" class="w-full hidden space-y-6 relative">
+            
+            <!-- Interaktives Geschenkpaket zum Öffnen (Überraschung) -->
+            <div id="gift-box-container" class="hidden w-full h-[360px] flex flex-col justify-center items-center relative cursor-pointer group">
+                <!-- 3D Geschenkbox -->
+                <div id="gift-box" class="w-48 h-48 relative transition-transform duration-300 group-hover:scale-105 active:scale-95 animate-wiggle">
+                    <!-- Deckel (Lid) -->
+                    <!-- Korrektur: Nutzt standardisierte Tailwind-Größen h-12 statt h-11 -->
+                    <div id="gift-lid" class="w-52 h-12 absolute -top-1 -left-2 rounded-t-lg shadow-lid-3d z-30 transition-all duration-300 flex items-center justify-center">
+                        <!-- Schleife (Bow) -->
+                        <div class="w-12 h-12 rounded-full absolute -top-10 flex items-center justify-center">
+                            <!-- Geschwungene weiche 3D-Schlaufen -->
+                            <div class="w-16 h-5 bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-600 rounded-full rotate-45 absolute border border-yellow-200 shadow-md"></div>
+                            <div class="w-16 h-5 bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-600 rounded-full -rotate-45 absolute border border-yellow-200 shadow-md"></div>
+                            <div class="w-8 h-8 bg-gradient-to-tr from-yellow-400 to-yellow-200 rounded-full border border-yellow-200 absolute shadow-inner"></div>
+                        </div>
+                        <!-- Deckel-Band -->
+                        <div class="w-10 h-full ribbon-satin"></div>
+                    </div>
+                    <!-- Box-Körper (Body) -->
+                    <!-- Korrektur: Nutzt standardisierte Tailwind-Größen h-40 statt h-38, damit die Box sichtbar ist -->
+                    <div id="gift-body" class="w-48 h-40 absolute bottom-0 rounded-b-lg shadow-gift-3d z-20 flex justify-center items-center overflow-hidden">
+                        <!-- Seidenbänder -->
+                        <div class="w-10 h-full ribbon-satin absolute"></div>
+                        <div class="w-full h-10 ribbon-satin absolute"></div>
+                    </div>
+                    <!-- Geschenkanhänger -->
+                    <div id="gift-tag" class="absolute -right-6 top-16 bg-amber-50 text-slate-800 text-[10px] px-2.5 py-1.5 rounded-md shadow-md border border-amber-200 rotate-12 z-20 font-handwritten font-extrabold flex flex-col items-center justify-center">
+                        <span id="tag-recipient-text" class="tracking-wide">Für dich!</span>
+                        <span id="tag-sender-name" class="text-rose-600 font-bold block leading-none">Schenkender</span>
+                    </div>
+                </div>
+                <!-- Hinweistext -->
+                <div class="text-center mt-8 space-y-1 z-10 animate-pulse">
+                    <p class="text-xl font-bold text-rose-300 font-handwritten">Du hast eine Überraschung bekommen!</p>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-widest">Klicke auf das Geschenk zum Auspacken</p>
+                </div>
+            </div>
+
             <!-- Interaktive Gutscheinkarte im modernen Premium-Design -->
             <div id="result-card-outer" class="relative rounded-2xl shadow-2xl p-6 overflow-hidden transition-all duration-300">
                 <!-- Glas-Effekt-Schicht über dem farbigen Verlauf -->
@@ -266,8 +570,13 @@
                             <span class="text-xs font-bold uppercase tracking-widest text-white/70 block">SelfBox Gutschein</span>
                             <span id="result-display-code" class="text-lg font-black tracking-widest text-white">CODE: UNKNOWN</span>
                         </div>
-                        <div id="result-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
-                            <!-- Dynamisch -->
+                        <div class="flex gap-2 items-center">
+                            <div id="result-theme-icon" class="p-2 bg-white/20 text-white rounded-lg">
+                                <i data-lucide="gift" class="w-5 h-5"></i>
+                            </div>
+                            <div id="result-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+                                <!-- Dynamisch -->
+                            </div>
                         </div>
                     </div>
 
@@ -293,8 +602,22 @@
                 </div>
             </div>
 
+            <!-- Persönlicher Brief vom Herzen (Herzensbotschaft) -->
+            <div id="result-personal-message" class="hidden p-6 bg-amber-50 text-slate-800 rounded-2xl shadow-xl border border-amber-200/50 space-y-3 relative">
+                <div class="absolute -top-3 left-6 px-3 py-1 bg-rose-500 text-white text-[10px] font-bold rounded-full uppercase tracking-wider shadow-md">
+                    💌 Herzensbotschaft
+                </div>
+                <p id="result-message-text" class="text-xl font-handwritten leading-relaxed text-slate-700 italic pt-2">
+                    Schön, dass es dich gibt!
+                </p>
+                <div class="text-right border-t border-slate-200 pt-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">In Liebe,</span>
+                    <span id="result-message-sender" class="block font-bold text-rose-600">Schenkender</span>
+                </div>
+            </div>
+
             <!-- Steuerungs-Schaltflächen -->
-            <div class="glass-card p-4 rounded-2xl shadow-glass space-y-3">
+            <div id="result-actions" class="glass-card p-4 rounded-2xl shadow-glass space-y-3">
                 <button id="btn-redeem" onclick="redeemCurrentVoucher()" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2">
                     <i data-lucide="gift" class="w-5 h-5"></i>
                     Gutschein einlösen (nicht umkehrbar)
@@ -312,7 +635,7 @@
             </div>
 
             <!-- Server Lösch-Hinweis -->
-            <div class="text-center p-3 bg-rose-500/10 rounded-xl border border-rose-500/25">
+            <div id="result-delete-notice" class="text-center p-3 bg-rose-500/10 rounded-xl border border-rose-500/25">
                 <p class="text-[11px] text-rose-300 font-semibold flex items-center justify-center gap-1.5">
                     <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 text-rose-400"></i>
                     <span>Hinweis: Dieser Gutschein wird aus Datenschutzgründen automatisch 1 Woche nach der Einlösung vom Server gelöscht.</span>
@@ -374,6 +697,14 @@
                     <button onclick="handleLogout()" class="p-2 bg-slate-800 hover:bg-rose-950/40 text-rose-400 rounded-xl border border-slate-700 hover:border-rose-900/30 transition">
                         <i data-lucide="log-out" class="w-5 h-5"></i>
                     </button>
+                </div>
+
+                <!-- Dashboard-Filter Knöpfe -->
+                <div class="flex gap-2 justify-center py-1">
+                    <button onclick="setDashboardFilter('all')" id="filter-btn-all" class="px-3 py-1 bg-emerald-500 text-slate-950 rounded-full text-xs font-bold transition">Alle</button>
+                    <button onclick="setDashboardFilter('Gültig')" id="filter-btn-Gültig" class="px-3 py-1 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full text-xs font-bold transition">Gültig</button>
+                    <button onclick="setDashboardFilter('Wartet auf Freigabe')" id="filter-btn-Wartet-auf-Freigabe" class="px-3 py-1 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full text-xs font-bold transition">Wartend</button>
+                    <button onclick="setDashboardFilter('Eingelöst')" id="filter-btn-Eingelöst" class="px-3 py-1 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full text-xs font-bold transition">Eingelöst</button>
                 </div>
 
                 <!-- Bereich: Erhaltene Gutscheine -->
@@ -614,6 +945,7 @@
         let qrGenerator = null;
         let isSignUpMode = false;
         let currentUser = null;
+        let currentDashboardFilter = 'all'; // Dashboard Filter-Status
 
         // Beim Laden der App
         window.addEventListener('load', () => {
@@ -640,6 +972,10 @@
             } else {
                 showView('home');
             }
+
+            // Live-Preview & Options initialisieren
+            toggleWrapOptions();
+            updateLivePreview();
         });
 
         // Setzt den Echtzeit-Zähler für alle jemals erstellten Gutscheine auf
@@ -674,6 +1010,9 @@
                 setupReceiptPage();
             } else if (viewId === 'account' && currentUser) {
                 loadUserDashboardData(currentUser.email);
+            } else if (viewId === 'add') {
+                toggleWrapOptions();
+                updateLivePreview();
             }
         }
 
@@ -740,6 +1079,42 @@
             return false;
         }
 
+        // Verpackungsoptionen ein-/ausblenden
+        function toggleWrapOptions() {
+            const wrapBox = document.getElementById('add-wrapped');
+            const optionsDiv = document.getElementById('wrap-options');
+            const tabHeaderWrap = document.getElementById('tab-preview-wrap');
+
+            if (wrapBox.checked) {
+                optionsDiv.classList.remove('hidden');
+                tabHeaderWrap.classList.remove('hidden');
+            } else {
+                optionsDiv.classList.add('hidden');
+                tabHeaderWrap.classList.add('hidden');
+                togglePreviewTab('card'); // Fallback auf normalen Tab
+            }
+        }
+
+        // Live-Preview Tabs umschalten
+        function togglePreviewTab(tab) {
+            const btnCard = document.getElementById('tab-preview-card');
+            const btnWrap = document.getElementById('tab-preview-wrap');
+            const contentCard = document.getElementById('preview-tab-card-content');
+            const contentWrap = document.getElementById('preview-tab-wrap-content');
+
+            if (tab === 'card') {
+                btnCard.className = "px-2.5 py-1 bg-emerald-500 text-slate-950 rounded-full text-[10px] font-bold transition";
+                btnWrap.className = "px-2.5 py-1 bg-slate-800 text-slate-400 rounded-full text-[10px] font-bold transition";
+                contentCard.classList.remove('hidden');
+                contentWrap.classList.add('hidden');
+            } else {
+                btnCard.className = "px-2.5 py-1 bg-slate-800 text-slate-400 rounded-full text-[10px] font-bold transition";
+                btnWrap.className = "px-2.5 py-1 bg-emerald-500 text-slate-950 rounded-full text-[10px] font-bold transition";
+                contentCard.classList.add('hidden');
+                contentWrap.classList.remove('hidden');
+            }
+        }
+
         // Gutscheindaten aus Firebase laden
         function loadVoucher(code) {
             db.ref(`vouchers/${code}`).once('value').then((snapshot) => {
@@ -761,19 +1136,73 @@
                     document.getElementById('result-display-schenkender').textContent = voucher.schenkender;
                     document.getElementById('result-display-ablauf').textContent = voucher.ablauf;
 
+                    // Tag Name setzen
+                    document.getElementById('tag-sender-name').textContent = voucher.schenkender;
+                    
+                    // NEU: Personalisierten Empfänger auf dem Anhänger anzeigen
+                    const recipientText = voucher.giftRecipient ? `Für ${voucher.giftRecipient}!` : 'Für dich!';
+                    document.getElementById('tag-recipient-text').textContent = recipientText;
+
+                    // Themen-Symbol aktualisieren
+                    const iconType = voucher.categoryIcon || 'gift';
+                    document.getElementById('result-theme-icon').innerHTML = `<i data-lucide="${iconType}" class="w-5 h-5"></i>`;
+
                     // Design anpassen basierend auf dem gewählten Farbverlauf
                     const card = document.getElementById('result-card-outer');
                     card.className = card.className.replace(/gradient-\w+/g, '');
                     card.classList.add(voucher.background || 'gradient-emerald');
 
-                    // Badge konfigurieren
+                    // Persönliche Nachricht anzeigen/konfigurieren
+                    const messageBlock = document.getElementById('result-personal-message');
+                    if (voucher.personalMessage && voucher.personalMessage.trim() !== '') {
+                        document.getElementById('result-message-text').textContent = voucher.personalMessage;
+                        document.getElementById('result-message-sender').textContent = voucher.schenkender;
+                        messageBlock.classList.remove('hidden');
+                    } else {
+                        messageBlock.classList.add('hidden');
+                    }
+
+                    // Verpackung & Überraschungs-Animation vorbereiten
+                    const giftBoxContainer = document.getElementById('gift-box-container');
+                    const actionsBlock = document.getElementById('result-actions');
+                    const deleteNotice = document.getElementById('result-delete-notice');
+
+                    if (voucher.isWrapped) {
+                        // Alles andere ausblenden, nur Geschenkbox zeigen
+                        card.classList.add('hidden');
+                        messageBlock.classList.add('hidden');
+                        actionsBlock.classList.add('hidden');
+                        deleteNotice.classList.add('hidden');
+                        giftBoxContainer.classList.remove('hidden');
+
+                        // Geschenkpapierfarbe & Schleifenfarbe anwenden
+                        const giftBody = document.getElementById('gift-body');
+                        const giftLid = document.getElementById('gift-lid');
+                        const wrapColorClass = voucher.wrapColor || 'wrap-red';
+
+                        // Korrektur: Klassen nutzen nun die standardisierten Höhen h-40 und h-12 für einwandfreie Sichtbarkeit
+                        giftBody.className = `w-48 h-40 absolute bottom-0 rounded-b-lg shadow-gift-3d z-20 flex justify-center items-center overflow-hidden ${wrapColorClass}`;
+                        giftLid.className = `w-52 h-12 absolute -top-1 -left-2 rounded-t-lg shadow-lid-3d z-30 flex items-center justify-center ${wrapColorClass}`;
+
+                        // Event-Listener zum Auspacken
+                        giftBoxContainer.onclick = () => {
+                            triggerGiftOpenAnimation(voucher, 'gift-box-container', 'gift-lid', 'gift-body', 'result-card-outer', 'result-personal-message', 'result-actions', 'result-delete-notice');
+                        };
+                    } else {
+                        // Standardmäßig sofort anzeigen
+                        card.classList.remove('hidden');
+                        giftBoxContainer.classList.add('hidden');
+                        actionsBlock.classList.remove('hidden');
+                        deleteNotice.classList.remove('hidden');
+                    }
+
+                    // Badge und Knöpfe konfigurieren
                     const badge = document.getElementById('result-badge');
                     const redeemBtn = document.getElementById('btn-redeem');
                     const receiptBtn = document.getElementById('btn-view-receipt');
                     const redeemedTimeBlock = document.getElementById('result-redeemed-time');
                     const redeemedTimeSpan = document.getElementById('redeemed-time-span');
 
-                    // NEU: Handhabung des Freigabestatus
                     if (voucher.status === 'Eingelöst') {
                         badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 bg-rose-500/20 text-rose-300 border border-rose-500/30';
                         badge.innerHTML = '<i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Eingelöst';
@@ -789,7 +1218,6 @@
                         badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/30';
                         badge.innerHTML = '<i data-lucide="clock" class="w-3.5 h-3.5"></i> Wartet auf Freigabe';
                         
-                        // Wenn der angemeldete User der Empfänger ist, kann er freigeben
                         if (currentUser && currentUser.email.toLowerCase() === voucher.empfaenger?.toLowerCase()) {
                             redeemBtn.disabled = false;
                             redeemBtn.className = 'w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-neon-blue';
@@ -810,7 +1238,6 @@
                         redeemBtn.disabled = false;
                         redeemBtn.className = 'w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-neon';
                         redeemBtn.innerHTML = '<i data-lucide="gift" class="w-5 h-5"></i> Gutschein einlösen';
-                        // Standard Onclick zurücksetzen
                         redeemBtn.onclick = redeemCurrentVoucher;
                         
                         receiptBtn.classList.add('hidden');
@@ -826,6 +1253,131 @@
                 console.error("Fehler beim Abrufen aus Firebase:", err);
                 showToast("Fehler bei der Serververbindung.");
             });
+        }
+
+        // Auspacken im Ersteller-Vorschau simulieren
+        function simulatePreviewOpening() {
+            const fakeVoucher = {
+                personalMessage: document.getElementById('add-message').value.trim()
+            };
+            
+            // Schleife wackelt kurz vor dem Öffnen
+            const lid = document.getElementById('preview-gift-lid');
+            lid.classList.add('animate-wiggle');
+            
+            setTimeout(() => {
+                lid.classList.remove('animate-wiggle');
+                triggerGiftOpenAnimation(fakeVoucher, 'preview-gift-wrapper', 'preview-gift-lid', 'preview-gift-body', 'preview-card-outer', null, null, null);
+                
+                // Nach 4.5 Sekunden die Kiste für den Ersteller zurücksetzen
+                setTimeout(() => {
+                    document.getElementById('preview-gift-wrapper').classList.remove('hidden');
+                    document.getElementById('preview-card-outer').classList.remove('scale-100', 'opacity-100');
+                    document.getElementById('preview-card-outer').classList.add('gradient-emerald'); // Reset Class
+                }, 4000);
+            }, 500);
+        }
+
+        // Animation für das Öffnen des Geschenks ausführen
+        function triggerGiftOpenAnimation(voucher, containerId, lidId, bodyId, cardId, messageId, actionsId, noticeId) {
+            const giftBoxContainer = document.getElementById(containerId);
+            const giftLid = document.getElementById(lidId);
+            const giftBody = document.getElementById(bodyId);
+            const card = document.getElementById(cardId);
+            
+            // 1. Deckel fliegt weg
+            giftLid.classList.add('animate-lidFly');
+            // 2. Kiste zappelt und schrumpft weg
+            giftBody.classList.add('animate-boxOpen');
+
+            // 3. Konfetti & Partikel Regen erzeugen!
+            const boxRect = giftBoxContainer.getBoundingClientRect();
+            spawnConfetti(boxRect.left + boxRect.width / 2, boxRect.top + boxRect.height / 2);
+
+            // 4. Nach 900ms das eigentliche Geschenk zeigen
+            setTimeout(() => {
+                giftBoxContainer.classList.add('hidden');
+                
+                // Animation für spätere Nutzung zurücksetzen
+                giftLid.classList.remove('animate-lidFly');
+                giftBody.classList.remove('animate-boxOpen');
+
+                // Gutschein-Details einblenden
+                card.classList.remove('hidden');
+                card.classList.add('scale-95', 'opacity-0');
+                
+                // Einblende-Effekt
+                setTimeout(() => {
+                    card.classList.remove('scale-95', 'opacity-0');
+                    card.classList.add('scale-100', 'opacity-100', 'duration-500', 'transition-all');
+                }, 50);
+
+                // Optionale DOM-Elemente nur im echten Resultat aktualisieren
+                if (messageId) {
+                    const messageBlock = document.getElementById(messageId);
+                    if (voucher.personalMessage && voucher.personalMessage.trim() !== '') {
+                        messageBlock.classList.remove('hidden');
+                    }
+                }
+                if (actionsId) document.getElementById(actionsId).classList.remove('hidden');
+                if (noticeId) document.getElementById(noticeId).classList.remove('hidden');
+                
+            }, 850);
+        }
+
+        // Erzeugt ein wunderschönes physikalisches Feuerwerk aus Konfetti, Metallic-Folie und schwebenden Sternen
+        function spawnConfetti(originX, originY) {
+            const colors = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#facc15', '#f8fafc'];
+            const shapes = ['circle', 'square', 'star'];
+            const container = document.body;
+
+            for (let i = 0; i < 90; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle animate-particle';
+                
+                const size = Math.random() * 12 + 6;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+
+                // Form & Farbe bestimmen
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                if (shape === 'circle') {
+                    particle.style.borderRadius = '50%';
+                    particle.style.backgroundColor = color;
+                } else if (shape === 'square') {
+                    particle.style.backgroundColor = color;
+                } else {
+                    // Sternchen per SVG-Mask
+                    particle.style.backgroundColor = color;
+                    particle.style.clipPath = 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)';
+                }
+
+                // Absoluter Ursprungspunkt (Mitte des Geschenkkastens)
+                particle.style.left = (originX + window.scrollX - size/2) + 'px';
+                particle.style.top = (originY + window.scrollY - size/2) + 'px';
+
+                // Explosionstrajektorien berechnen
+                const angle = Math.random() * Math.PI * 2; // 360 Grad
+                const force = Math.random() * 260 + 90;   // Wurfweite
+                const tx = Math.cos(angle) * force;
+                const ty = Math.sin(angle) * force - (Math.random() * 120); // Zusätzlicher Auftrieb nach oben
+
+                // CSS-Variablen an Animation übergeben
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.setProperty('--scale', Math.random() * 0.5 + 0.2);
+                particle.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+                particle.style.setProperty('--duration', (Math.random() * 1.5 + 1.2) + 's');
+
+                container.appendChild(particle);
+
+                // Direkt nach Beendigung entfernen
+                setTimeout(() => {
+                    particle.remove();
+                }, 2800);
+            }
         }
 
         // Gutschein freigeben / annehmen
@@ -871,6 +1423,67 @@
             });
         }
 
+        // Vorlagen-Anwendung
+        function applyTemplate(name, wert, iconValue, gradientValue) {
+            document.getElementById('add-name').value = name;
+            document.getElementById('add-wert').value = wert;
+            
+            // Radio-Buttons für Icons anpassen
+            const iconRadio = document.querySelector(`input[name="category-icon"][value="${iconValue}"]`);
+            if (iconRadio) iconRadio.checked = true;
+
+            // Radio-Buttons für Gradients anpassen
+            const gradRadio = document.querySelector(`input[name="gradient"][value="${gradientValue}"]`);
+            if (gradRadio) gradRadio.checked = true;
+
+            updateLivePreview();
+            showToast('Vorlage angewendet!');
+        }
+
+        // Live-Vorschau aktualisieren
+        function updateLivePreview() {
+            const codeInput = document.getElementById('add-code').value.toUpperCase().replace(/\s+/g, '-').trim() || 'MASSAGE-ZEIT';
+            const nameInput = document.getElementById('add-name').value.trim() || 'Ein Tag Wellness';
+            const wertInput = document.getElementById('add-wert').value.trim() || '1x Ganzkörpermassage & Sekt';
+            const schenkenderInput = document.getElementById('add-schenkender').value.trim() || 'Dein Name';
+            const ablaufInput = document.getElementById('add-ablauf').value.trim() || '31.12.2026';
+            
+            // Icon
+            const iconValue = document.querySelector('input[name="category-icon"]:checked')?.value || 'gift';
+            // Background Gradient
+            const backgroundValue = document.querySelector('input[name="gradient"]:checked')?.value || 'gradient-emerald';
+
+            document.getElementById('preview-display-code').textContent = `CODE: ${codeInput}`;
+            document.getElementById('preview-display-name').textContent = nameInput;
+            document.getElementById('preview-display-wert').textContent = wertInput;
+            document.getElementById('preview-display-schenkender').textContent = schenkenderInput;
+            document.getElementById('preview-display-ablauf').textContent = ablaufInput;
+
+            // Card Style & Icon ändern
+            const previewCard = document.getElementById('preview-card-outer');
+            previewCard.className = previewCard.className.replace(/gradient-\w+/g, '');
+            previewCard.classList.add(backgroundValue);
+
+            document.getElementById('preview-display-icon').innerHTML = `<i data-lucide="${iconValue}" class="w-5 h-5"></i>`;
+
+            // Geschenkpapier-Preview live Mustern
+            const wrapValue = document.querySelector('input[name="wrap-color"]:checked')?.value || 'wrap-red';
+            const previewGiftBody = document.getElementById('preview-gift-body');
+            const previewGiftLid = document.getElementById('preview-gift-lid');
+
+            if (previewGiftBody && previewGiftLid) {
+                previewGiftBody.className = `w-40 h-32 absolute bottom-0 rounded-b-lg shadow-gift-3d z-20 flex justify-center items-center overflow-hidden ${wrapValue}`;
+                previewGiftLid.className = `w-44 h-10 absolute -top-1 -left-2 rounded-t-lg shadow-lid-3d z-30 flex items-center justify-center ${wrapValue}`;
+            }
+
+            // NEU: Tag live mit Empfänger beschriften
+            const giftRecipientInput = document.getElementById('add-gift-recipient').value.trim() || 'dich';
+            document.getElementById('preview-tag-recipient').textContent = `Für ${giftRecipientInput}!`;
+            document.getElementById('preview-tag-sender').textContent = schenkenderInput;
+
+            lucide.createIcons();
+        }
+
         // Neuen Gutschein in Firebase Realtime Database anlegen
         function handleCreate(e) {
             e.preventDefault();
@@ -882,6 +1495,15 @@
             const ablauf = document.getElementById('add-ablauf').value.trim();
             const background = document.querySelector('input[name="gradient"]:checked').value;
             const empfaenger = document.getElementById('add-empfaenger').value.trim();
+            const categoryIcon = document.querySelector('input[name="category-icon"]:checked')?.value || 'gift';
+            
+            // Geschenk-Optionen mitspeichern
+            const isWrapped = document.getElementById('add-wrapped').checked;
+            const wrapColor = document.querySelector('input[name="wrap-color"]:checked')?.value || 'wrap-red';
+            const personalMessage = document.getElementById('add-message').value.trim();
+            
+            // NEU: Empfänger-Name für den Geschenkanhänger mitspeichern
+            const giftRecipient = document.getElementById('add-gift-recipient').value.trim();
 
             // Wenn ein Empfänger definiert ist, wartet der Gutschein erst auf Freigabe
             const startStatus = empfaenger ? 'Wartet auf Freigabe' : 'Gültig';
@@ -893,6 +1515,11 @@
                 ablauf,
                 schenkender,
                 background,
+                categoryIcon,
+                isWrapped,
+                wrapColor,
+                personalMessage: personalMessage || null,
+                giftRecipient: giftRecipient || null,
                 empfaenger: empfaenger || null,
                 creatorEmail: currentUser ? currentUser.email : null,
                 dateCreated: new Date().toISOString()
@@ -981,7 +1608,7 @@
                 auth.createUserWithEmailAndPassword(email, password)
                     .then((userCredential) => {
                         const user = userCredential.user;
-                        // ERGÄNZUNG: Account-Daten in der Realtime Database unter 'users' sichern
+                        // Account-Daten in der Realtime Database unter 'users' sichern
                         db.ref(`users/${user.uid}`).set({
                             email: user.email,
                             registeredAt: new Date().toISOString()
@@ -989,7 +1616,6 @@
                             showToast("Registrierung erfolgreich!");
                         }).catch((dbErr) => {
                             console.error("Fehler beim Speichern der Userdaten:", dbErr);
-                            // Registrierung war dennoch bei Auth erfolgreich, daher kein hatter Fehlerabbruch
                             showToast("Registrierung erfolgreich!");
                         });
                     })
@@ -1021,6 +1647,7 @@
             }
         }
 
+        // ... Restliche unveränderte Skriptabschnitte (Logout, Dashboard, PDF-Generierung) ...
         function handleLogout() {
             auth.signOut().then(() => {
                 showToast("Ausgeloggt.");
@@ -1044,7 +1671,29 @@
             }
         }
 
-        // Dashboard-Daten laden (Erhaltene und Erstellte Gutscheine)
+        // Dashboard-Filter setzen
+        function setDashboardFilter(filterType) {
+            currentDashboardFilter = filterType;
+            
+            // Filter-Button-Styles aktualisieren
+            const filters = ['all', 'Gültig', 'Wartet auf Freigabe', 'Eingelöst'];
+            filters.forEach(f => {
+                const btn = document.getElementById(`filter-btn-${f.replace(/\s+/g, '-')}`);
+                if (btn) {
+                    if (f === filterType) {
+                        btn.className = "px-3 py-1 bg-emerald-500 text-slate-950 rounded-full text-xs font-bold transition";
+                    } else {
+                        btn.className = "px-3 py-1 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-full text-xs font-bold transition";
+                    }
+                }
+            });
+
+            if (currentUser) {
+                loadUserDashboardData(currentUser.email);
+            }
+        }
+
+        // Dashboard-Daten laden (Erhaltene und Erstellte Gutscheine) mit Filter
         function loadUserDashboardData(userEmail) {
             const receivedList = document.getElementById('dashboard-received-list');
             const sentList = document.getElementById('dashboard-sent-list');
@@ -1060,26 +1709,33 @@
                     const code = childSnapshot.key;
                     const voucher = childSnapshot.val();
 
+                    // Prüfen ob Filter angewendet werden muss
+                    const matchesFilter = (currentDashboardFilter === 'all' || voucher.status === currentDashboardFilter);
+
                     // 1. Gutschein erhalten? (empfaenger entspricht dem User)
                     if (voucher.empfaenger && voucher.empfaenger.toLowerCase() === userEmail.toLowerCase()) {
-                        receivedCount++;
-                        const card = createDashboardCard(code, voucher, true);
-                        receivedList.appendChild(card);
+                        if (matchesFilter) {
+                            receivedCount++;
+                            const card = createDashboardCard(code, voucher, true);
+                            receivedList.appendChild(card);
+                        }
                     }
 
                     // 2. Gutschein erstellt? (creatorEmail entspricht dem User)
                     if (voucher.creatorEmail && voucher.creatorEmail.toLowerCase() === userEmail.toLowerCase()) {
-                        sentCount++;
-                        const card = createDashboardCard(code, voucher, false);
-                        sentList.appendChild(card);
+                        if (matchesFilter) {
+                            sentCount++;
+                            const card = createDashboardCard(code, voucher, false);
+                            sentList.appendChild(card);
+                        }
                     }
                 });
 
                 if (receivedCount === 0) {
-                    receivedList.innerHTML = '<p class="text-xs text-slate-500 text-center italic py-2">Noch keine Gutscheine für dich erhalten.</p>';
+                    receivedList.innerHTML = '<p class="text-xs text-slate-500 text-center italic py-2">Keine passenden Gutscheine erhalten.</p>';
                 }
                 if (sentCount === 0) {
-                    sentList.innerHTML = '<p class="text-xs text-slate-500 text-center italic py-2">Du hast noch keine Gutscheine verschenkt.</p>';
+                    sentList.innerHTML = '<p class="text-xs text-slate-500 text-center italic py-2">Keine passenden Gutscheine verschenkt.</p>';
                 }
                 lucide.createIcons();
             });
@@ -1099,11 +1755,19 @@
                 statusClass = 'bg-rose-500/10 text-rose-400 border-rose-500/20';
             }
 
+            // Symbol bestimmen
+            const iconType = voucher.categoryIcon || 'gift';
+
             const leftSection = `
-                <div>
-                    <span class="font-extrabold text-white tracking-wider block">${code}</span>
-                    <span class="text-[11px] text-slate-400 font-semibold block">${voucher.name}</span>
-                    <span class="text-[10px] text-slate-500">${isReceived ? 'Von: ' + voucher.schenkender : 'An: ' + (voucher.empfaenger || 'Unbekannt')}</span>
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-white/5 text-slate-400 rounded-lg">
+                        <i data-lucide="${iconType}" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-white tracking-wider block">${code}</span>
+                        <span class="text-[11px] text-slate-400 font-semibold block">${voucher.name}</span>
+                        <span class="text-[10px] text-slate-500">${isReceived ? 'Von: ' + voucher.schenkender : 'An: ' + (voucher.empfaenger || 'Unbekannt')}</span>
+                    </div>
                 </div>
             `;
 
@@ -1123,9 +1787,7 @@
             }
 
             div.innerHTML = `
-                <div class="flex gap-3 items-center">
-                    ${leftSection}
-                </div>
+                ${leftSection}
                 <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider ${statusClass}">${statusText}</span>
                     ${actionButton}
@@ -1133,8 +1795,6 @@
             `;
             return div;
         }
-
-        // ================= ENDE ACCOUNT LOGIK =================
 
         // Teilen-Seite vorbereiten
         function setupSharePage() {
@@ -1279,6 +1939,13 @@
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(8);
                     doc.text("HIER EINLÖSEN", width - 29, height - 8, { align: 'center' });
+                }
+
+                // Persönliche Botschaft mit auf das PDF drucken, falls vorhanden
+                if (voucher.personalMessage && voucher.personalMessage.trim() !== '') {
+                    doc.setFont('helvetica', 'oblique');
+                    doc.setFontSize(10);
+                    doc.text(`Botschaft: "${voucher.personalMessage}"`, width / 2, 115, { align: 'center' });
                 }
 
                 doc.setFont('helvetica', 'italic');
