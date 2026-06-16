@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SelfBox – Premium Gutschein-Manager</title>
+    <!-- Tailwind CSS für erstklassiges, schnelles Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons für moderne Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- jsPDF für die clientseitige PDF-Generierung ohne Server -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- QRCode.js für dynamische QR-Codes im Browser -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- Firebase SDK Compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+                        'neon': '0 0 15px rgba(16, 185, 129, 0.4)',
+                        'neon-blue': '0 0 15px rgba(59, 130, 246, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            min-height: 100vh;
+        }
+
+        /* Glassmorphismus-Effekt */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Personalisierte Gutscheinkarten-Farbverläufe */
+        .gradient-emerald { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+        .gradient-indigo { background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); }
+        .gradient-rose { background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%); }
+        .gradient-amber { background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%); }
+        .gradient-violet { background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%); }
+    </style>
+</head>
+<body class="text-slate-100 flex flex-col justify-between antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Header Navigation -->
+    <header class="w-full max-w-5xl mx-auto px-4 py-6 flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="showView('home')">
+            <div class="bg-gradient-to-tr from-emerald-500 to-teal-400 p-2.5 rounded-xl shadow-neon flex items-center justify-center">
+                <i data-lucide="gift" class="w-6 h-6 text-slate-900 stroke-[2.5]"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">SelfBox</span>
+                <span class="text-xs block text-slate-400 font-semibold -mt-1 tracking-wider uppercase">Momente Schenken</span>
+            </div>
+        </div>
+        <nav class="flex items-center gap-1 sm:gap-2">
+            <button onclick="showView('home')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/5 transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <i data-lucide="search" class="w-4 h-4"></i> <span class="hidden sm:inline">Suchen</span>
+            </button>
+            <button onclick="showView('add')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/5 transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i> <span class="hidden sm:inline">Erstellen</span>
+            </button>
+            <button onclick="showView('account')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/5 transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <i data-lucide="user" class="w-4 h-4"></i> <span id="nav-account-text" class="hidden sm:inline">Mein Account</span>
+            </button>
+            <button onclick="showView('tutorial')" class="nav-btn px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/5 transition flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <i data-lucide="help-circle" class="w-4 h-4"></i> <span class="hidden sm:inline">Hilfe</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Hauptinhalt (Wechselbare Ansichten) -->
+    <main class="w-full max-w-md mx-auto px-4 py-8 flex-grow flex items-center justify-center">
+
+        <!-- ================= VIEW: HOME (Gutschein einlösen / suchen) ================= -->
+        <section id="view-home" class="w-full space-y-8">
+            <div class="text-center space-y-3">
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                    Bereiten Sie jemandem <br>eine <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Freude</span>
+                </h1>
+                <p class="text-slate-400 text-sm max-w-sm mx-auto">
+                    Geben Sie unten den persönlichen Gutschein-Code ein, um Ihr Geschenk anzuzeigen und einzulösen.
+                </p>
+            </div>
+
+            <div class="glass-card p-6 sm:p-8 rounded-2xl shadow-glass space-y-6">
+                <form onsubmit="handleSearch(event)" class="space-y-4">
+                    <div>
+                        <label for="search-code" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Gutscheincode eingeben</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                <i data-lucide="ticket" class="w-5 h-5"></i>
+                            </span>
+                            <input type="text" id="search-code" required placeholder="z.B. COZY-SUNDAY" 
+                                class="w-full pl-11 pr-4 py-3 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white uppercase font-bold tracking-wider placeholder:normal-case placeholder:font-normal placeholder:text-slate-600">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl shadow-lg hover:shadow-emerald-500/20 active:scale-[0.98] transition duration-150 flex items-center justify-center gap-2">
+                        <i data-lucide="arrow-right-circle" class="w-5 h-5"></i>
+                        Code prüfen
+                    </button>
+                </form>
+
+                <div class="relative flex py-2 items-center text-slate-600">
+                    <div class="flex-grow border-t border-slate-800"></div>
+                    <span class="flex-shrink mx-4 text-xs font-semibold uppercase tracking-wider">Oder</span>
+                    <div class="flex-grow border-t border-slate-800"></div>
+                </div>
+
+                <button onclick="showView('add')" class="w-full py-3 px-4 bg-slate-800/50 hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-white font-semibold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="text-emerald-400 w-5 h-5"></i>
+                    Neuen Gutschein erstellen
+                </button>
+            </div>
+            
+            <!-- Globaler Live-Counter aus Firebase Realtime Database -->
+            <div class="glass-card p-4 rounded-xl border border-blue-500/10 flex items-center justify-between shadow-neon-blue">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-blue-500/10 text-blue-400 rounded-lg">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block font-semibold uppercase tracking-wider">SelfBox Community</span>
+                        <span class="text-sm font-bold text-white">Insgesamt erstellte Gutscheine</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span id="global-counter" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300">...</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= VIEW: ADD (Gutschein erstellen) ================= -->
+        <section id="view-add" class="w-full hidden space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl font-bold text-white">Gutschein erstellen</h2>
+                <p class="text-slate-400 text-xs">Gestalten Sie einen unvergesslichen Glücksmoment im Handumdrehen.</p>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl shadow-glass">
+                <form onsubmit="handleCreate(event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Einlöse-Code</label>
+                            <input type="text" id="add-code" required placeholder="z.B. MASSAGE-ZEIT" 
+                                class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white uppercase font-bold tracking-wider">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Name / Leistung</label>
+                            <input type="text" id="add-name" required placeholder="z.B. Ein Tag Wellness" 
+                                class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Wert / Beschreibung</label>
+                            <input type="text" id="add-wert" required placeholder="z.B. 1x Ganzkörpermassage & Sekt" 
+                                class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Schenkende/r</label>
+                            <input type="text" id="add-schenkender" required placeholder="Dein Name" 
+                                class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Gültig bis</label>
+                            <input type="text" id="add-ablauf" required placeholder="z.B. 31.12.2026" 
+                                class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
+                        </div>
+                        
+                        <!-- NEU: Empfänger-E-Mail für das Account- & Freigabe-System -->
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-indigo-300 uppercase tracking-wider mb-1.5">Empfänger E-Mail (Optional für Account-Freigabe)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                </span>
+                                <input type="email" id="add-empfaenger" placeholder="freund@beispiel.de" 
+                                    class="w-full pl-9 pr-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition text-white text-sm">
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-1">Wenn eingetragen, muss der Empfänger den Gutschein in seinem Account erst freigeben.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Farblayout (Farbverlauf)</label>
+                        <div class="grid grid-cols-5 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="gradient" value="gradient-emerald" checked class="sr-only peer">
+                                <div class="h-10 rounded-lg gradient-emerald border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4 text-slate-950 opacity-0 peer-checked:opacity-100"></i>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="gradient" value="gradient-indigo" class="sr-only peer">
+                                <div class="h-10 rounded-lg gradient-indigo border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100"></i>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="gradient" value="gradient-rose" class="sr-only peer">
+                                <div class="h-10 rounded-lg gradient-rose border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100"></i>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="gradient" value="gradient-amber" class="sr-only peer">
+                                <div class="h-10 rounded-lg gradient-amber border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4 text-slate-950 opacity-0 peer-checked:opacity-100"></i>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="gradient" value="gradient-violet" class="sr-only peer">
+                                <div class="h-10 rounded-lg gradient-violet border-2 border-transparent peer-checked:border-white transition flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100"></i>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl shadow-lg active:scale-[0.98] transition duration-150 flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
+                            Gutschein speichern & aktivieren
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="text-center">
+                <button onclick="showView('home')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Zurück zur Startseite
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= VIEW: RESULT (Gutschein-Ergebnis) ================= -->
+        <section id="view-result" class="w-full hidden space-y-6">
+            <!-- Interaktive Gutscheinkarte im modernen Premium-Design -->
+            <div id="result-card-outer" class="relative rounded-2xl shadow-2xl p-6 overflow-hidden transition-all duration-300">
+                <!-- Glas-Effekt-Schicht über dem farbigen Verlauf -->
+                <div class="absolute inset-0 bg-black/10 backdrop-blur-[2px]"></div>
+                
+                <div class="relative z-10 flex flex-col justify-between h-full min-h-[310px]">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-white/70 block">SelfBox Gutschein</span>
+                            <span id="result-display-code" class="text-lg font-black tracking-widest text-white">CODE: UNKNOWN</span>
+                        </div>
+                        <div id="result-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+                            <!-- Dynamisch -->
+                        </div>
+                    </div>
+
+                    <div class="my-6 space-y-1">
+                        <p class="text-xs text-white/60 font-semibold uppercase tracking-wider">Wert & Leistung</p>
+                        <h2 id="result-display-name" class="text-2xl font-black text-white leading-tight">Gutschein-Titel</h2>
+                        <p id="result-display-wert" class="text-sm text-white/90">Beschreibung der Dienstleistung.</p>
+                        <p id="result-redeemed-time" class="text-[11px] text-rose-300 font-medium hidden flex items-center gap-1 pt-1">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i> Eingelöst am: <span id="redeemed-time-span">--</span>
+                        </p>
+                    </div>
+
+                    <div class="border-t border-white/20 pt-4 grid grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <span class="text-white/60 block uppercase font-medium">Schenkende/r</span>
+                            <span id="result-display-schenkender" class="font-bold text-white text-sm">Elias</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-white/60 block uppercase font-medium">Gültig bis</span>
+                            <span id="result-display-ablauf" class="font-bold text-white text-sm">unbegrenzt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Steuerungs-Schaltflächen -->
+            <div class="glass-card p-4 rounded-2xl shadow-glass space-y-3">
+                <button id="btn-redeem" onclick="redeemCurrentVoucher()" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <i data-lucide="gift" class="w-5 h-5"></i>
+                    Gutschein einlösen (nicht umkehrbar)
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="showView('share')" class="py-2.5 px-3 bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="share-2" class="w-4 h-4 text-teal-400"></i>
+                        Teilen / Export
+                    </button>
+                    <button onclick="showView('receipt')" id="btn-view-receipt" class="py-2.5 px-3 bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-slate-600 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+                        Quittung zeigen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Server Lösch-Hinweis -->
+            <div class="text-center p-3 bg-rose-500/10 rounded-xl border border-rose-500/25">
+                <p class="text-[11px] text-rose-300 font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 text-rose-400"></i>
+                    <span>Hinweis: Dieser Gutschein wird aus Datenschutzgründen automatisch 1 Woche nach der Einlösung vom Server gelöscht.</span>
+                </p>
+            </div>
+
+            <div class="text-center">
+                <button onclick="showView('home')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Zurück zur Suche
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= VIEW: ACCOUNT & DASHBOARD (NEU) ================= -->
+        <section id="view-account" class="w-full hidden space-y-6">
+            <!-- Zustand 1: Nicht eingeloggt (Auth Form) -->
+            <div id="auth-box" class="glass-card p-6 rounded-2xl shadow-glass space-y-6">
+                <div class="text-center space-y-2">
+                    <h2 id="auth-title" class="text-2xl font-bold text-white">Mein Account</h2>
+                    <p class="text-slate-400 text-xs">Registriere dich, um erhaltene Gutscheine freizugeben und zu verwalten.</p>
+                </div>
+
+                <form onsubmit="handleAuth(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">E-Mail-Adresse</label>
+                        <input type="email" id="auth-email" required placeholder="deine@mail.de" 
+                            class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Passwort</label>
+                        <input type="password" id="auth-password" required placeholder="••••••••" 
+                            class="w-full px-4 py-2.5 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition text-white">
+                    </div>
+
+                    <button type="submit" id="btn-auth-submit" class="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-5 h-5"></i>
+                        Einloggen
+                    </button>
+                </form>
+
+                <div class="text-center">
+                    <button onclick="toggleAuthMode()" id="btn-toggle-auth" class="text-xs text-emerald-400 hover:underline">Noch kein Account? Jetzt registrieren</button>
+                </div>
+            </div>
+
+            <!-- Zustand 2: Eingeloggt (Dashboard) -->
+            <div id="dashboard-box" class="space-y-6 hidden">
+                <div class="glass-card p-6 rounded-2xl shadow-glass flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block font-semibold uppercase">Eingeloggt als</span>
+                            <span id="user-display-email" class="text-sm font-bold text-white">...</span>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="p-2 bg-slate-800 hover:bg-rose-950/40 text-rose-400 rounded-xl border border-slate-700 hover:border-rose-900/30 transition">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Bereich: Erhaltene Gutscheine -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="download-cloud" class="w-4 h-4 text-emerald-400"></i> Für dich erhaltene Gutscheine
+                    </h3>
+                    <div id="dashboard-received-list" class="grid gap-3">
+                        <!-- Dynamisch -->
+                    </div>
+                </div>
+
+                <!-- Bereich: Erstellte Gutscheine -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="upload-cloud" class="w-4 h-4 text-blue-400"></i> Deine verschenkten Gutscheine
+                    </h3>
+                    <div id="dashboard-sent-list" class="grid gap-3">
+                        <!-- Dynamisch -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="showView('home')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Zurück zur Startseite
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= VIEW: SHARE (Teilen & PDF Generierung) ================= -->
+        <section id="view-share" class="w-full hidden space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl font-bold text-white">Gutschein verschenken</h2>
+                <p class="text-slate-400 text-xs">Verschicken Sie Freude digital oder drucken Sie sie aus.</p>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl shadow-glass space-y-6">
+                <!-- Generierter QR Code Container -->
+                <div class="flex flex-col items-center justify-center space-y-3 p-4 bg-white/5 rounded-xl border border-slate-800">
+                    <div id="qrcode" class="p-3 bg-white rounded-lg inline-block"></div>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Direkter QR-Code zur App</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Direkter Einlöse-Link (für WhatsApp/E-Mail)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="share-link" readonly class="flex-grow px-3 py-2 bg-slate-950/50 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none">
+                            <button onclick="copyToClipboard('share-link')" class="px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-lg transition active:scale-95 flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopieren
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">PDF-Ticket herunterladen (DIN A5)</label>
+                        <button onclick="generatePDFTicket()" class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-bold text-sm rounded-lg hover:shadow-lg transition active:scale-[0.98] flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Gutschein-PDF generieren
+                        </button>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Vorbereiteter E-Mail-Text</label>
+                        <textarea id="share-email" readonly rows="4" class="w-full p-3 bg-slate-950/50 border border-slate-800 rounded-lg text-xs text-slate-300 focus:outline-none resize-none"></textarea>
+                        <button onclick="copyToClipboard('share-email')" class="mt-2 w-full py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-lg transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> E-Mail-Text kopieren
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="showView('result')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Zurück zum Gutschein
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= VIEW: RECEIPT (Quittung) ================= -->
+        <section id="view-receipt" class="w-full hidden space-y-6">
+            <div class="bg-white text-slate-900 rounded-2xl p-6 shadow-2xl space-y-4 max-w-sm mx-auto relative overflow-hidden">
+                <!-- Abreißkanten-Optik oben -->
+                <div class="absolute top-0 left-0 right-0 h-1 flex justify-between">
+                    <script>
+                        for(let i=0; i<30; i++) {
+                            document.write('<div class="w-2.5 h-2.5 bg-slate-900 rounded-full -mt-1.5"></div>');
+                        }
+                    </script>
+                </div>
+
+                <div class="text-center pt-2">
+                    <span class="text-xs font-bold tracking-widest text-slate-400 uppercase block">Elektronische Quittung</span>
+                    <h2 class="text-2xl font-black tracking-tight text-slate-900">🧾 SELFBOX</h2>
+                    <p class="text-[10px] text-slate-500 mt-0.5" id="receipt-date">--.--.---- - --:--:--</p>
+                </div>
+
+                <div class="border-t-2 border-dashed border-slate-300 my-4"></div>
+
+                <div class="space-y-3 text-xs font-medium">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">GUTSCHEIN-CODE:</span>
+                        <span id="receipt-code" class="font-bold tracking-wider">--</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">SCHENKENDE/R:</span>
+                        <span id="receipt-schenkender" class="font-bold">--</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">GÜLTIG BIS:</span>
+                        <span id="receipt-ablauf" class="font-bold">--</span>
+                    </div>
+                    
+                    <div class="border-t border-dashed border-slate-200 pt-2">
+                        <span class="text-slate-500 block mb-1">LEISTUNG & GUTSCHEINWERT:</span>
+                        <p id="receipt-name" class="font-bold text-sm text-slate-900">--</p>
+                        <p id="receipt-wert" class="text-slate-600 italic">--</p>
+                    </div>
+                </div>
+
+                <div class="border-t-2 border-dashed border-slate-300 my-4"></div>
+
+                <div class="text-center py-2 bg-rose-100 rounded-xl">
+                    <span class="text-rose-800 font-extrabold text-sm tracking-wider uppercase block">★ STATUS: EINGELÖST ★</span>
+                </div>
+
+                <div class="text-center text-[9px] text-slate-400 space-y-1">
+                    <p>Schenken bringt Freude. Danke für die gemeinsame Zeit!</p>
+                    <p class="text-rose-600 font-semibold uppercase">⚠️ Datensparsamkeit: Dieser Beleg und Gutschein werden in 1 Woche automatisch gelöscht.</p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="showView('result')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Zurück zum Gutschein
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ================= VIEW: TUTORIAL (Anleitung) ================= -->
+        <section id="view-tutorial" class="w-full hidden space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="text-2xl font-bold text-white">📖 Wie funktioniert SelfBox?</h2>
+                <p class="text-slate-400 text-xs">SelfBox ist kostenlos, komplett werbefrei und für kleine Gesten gedacht.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="glass-card p-5 rounded-xl flex gap-4 items-start">
+                    <div class="bg-emerald-500/10 p-2.5 rounded-lg text-emerald-400 shrink-0">
+                        <i data-lucide="plus-circle" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm mb-1">1. Erstellen</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Fülle das Erstellungsformular aus. Wähle einen ansprechenden Farbverlauf passend zu deiner Überraschung (z.B. Rosé für Romantik, Smaragd für Natur).</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-xl flex gap-4 items-start">
+                    <div class="bg-indigo-500/10 p-2.5 rounded-lg text-indigo-400 shrink-0">
+                        <i data-lucide="share-2" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm mb-1">2. Weitergeben</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Kopiere den Direktlink, verschicke den vorgefertigten E-Mail-Text oder lade das liebevoll formatierte PDF-Ticket im A5-Format direkt herunter, um es physisch auszudrucken.</p>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-xl flex gap-4 items-start">
+                    <div class="bg-amber-500/10 p-2.5 rounded-lg text-amber-400 shrink-0">
+                        <i data-lucide="ticket" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-sm mb-1">3. Einlösen & Löschen</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Der Beschenkte gibt den Code auf der Startseite ein und löst ihn ein. Zum Schutz deiner Privatsphäre wird der Gutschein genau 1 Woche nach der Einlösung spurlos vom Firebase-Server gelöscht.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="showView('home')" class="text-xs text-slate-400 hover:text-white transition flex items-center gap-1 mx-auto">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Zurück zur Startseite
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal für Bestätigungen / Info (statt unschönen Alerts) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+        <div class="glass-card max-w-sm w-full p-6 rounded-2xl shadow-glass text-center space-y-4">
+            <div id="modal-icon-container" class="mx-auto w-12 h-12 rounded-full flex items-center justify-center">
+                <!-- Dynamisch -->
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-white">Bestätigung</h3>
+            <p id="modal-desc" class="text-xs text-slate-400 leading-relaxed"></p>
+            <div id="modal-actions" class="flex gap-3 pt-2">
+                <!-- Dynamisch -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Benachrichtigung für schnelle Rückmeldungen -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 glass-card px-4 py-3 rounded-xl shadow-glass border-emerald-500/20 text-emerald-400 flex items-center gap-2 text-xs font-semibold translate-y-20 opacity-0 transition-all duration-300">
+        <i data-lucide="check-circle" class="w-4 h-4"></i>
+        <span id="toast-message">Kopiert!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-6 text-[10px] text-slate-500 uppercase tracking-widest border-t border-slate-900/40 bg-slate-950/20 space-y-1">
+        <div>© 2026 SelfBox – Freude schenken leicht gemacht</div>
+        <div class="text-[9px] text-slate-600">Sicher & datensparsam dank automatischer Einlöselöschung nach 1 Woche</div>
+    </footer>
+
+    <!-- Kern-Logik mit Firebase Realtime Database Integration -->
+    <script>
+        // Deine Firebase Web-App-Konfiguration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD4XOtHu6w66mGaGLd8IwLUoS78R4Gb6Ow",
+            authDomain: "selfbox-98f20.firebaseapp.com",
+            projectId: "selfbox-98f20",
+            storageBucket: "selfbox-98f20.firebasestorage.app",
+            messagingSenderId: "826844972792",
+            appId: "1:826844972792:web:9eaada73cd0897986edd0d",
+            databaseURL: "https://selfbox-98f20-default-rtdb.europe-west1.firebasedatabase.app"
+        };
+
+        // Firebase initialisieren
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const auth = firebase.auth();
+
+        // Zustandsspeicher für die Applikation
+        let currentVoucherCode = null;
+        let qrGenerator = null;
+        let isSignUpMode = false;
+        let currentUser = null;
+
+        // Beim Laden der App
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            
+            // Live-Zuhörer für den globalen Gutscheinzähler einrichten
+            setupGlobalCounter();
+
+            // Firebase-Auth Listener einrichten
+            auth.onAuthStateChanged((user) => {
+                currentUser = user;
+                updateAuthUI(user);
+                if (user) {
+                    loadUserDashboardData(user.email);
+                }
+            });
+
+            // Auf Direktlink in URL prüfen (?code=CODE)
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlCode = urlParams.get('code');
+            if (urlCode) {
+                document.getElementById('search-code').value = urlCode.toUpperCase();
+                loadVoucher(urlCode.toUpperCase());
+            } else {
+                showView('home');
+            }
+        });
+
+        // Setzt den Echtzeit-Zähler für alle jemals erstellten Gutscheine auf
+        function setupGlobalCounter() {
+            const counterElement = document.getElementById('global-counter');
+            
+            db.ref('vouchers').on('value', (snapshot) => {
+                const totalCount = snapshot.numChildren();
+                counterElement.textContent = totalCount;
+            }, (error) => {
+                console.error("Firebase Zähler-Fehler:", error);
+                counterElement.textContent = "Aktiv";
+            });
+        }
+
+        // Navigieren zwischen den Ansichten (Tabs)
+        function showView(viewId) {
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+
+            // Header-Buttons aktiv/inaktiv schalten
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-400');
+            });
+
+            // Ggf. spezifische Seiteninitialisierungen durchführen
+            if (viewId === 'share' && currentVoucherCode) {
+                setupSharePage();
+            } else if (viewId === 'receipt' && currentVoucherCode) {
+                setupReceiptPage();
+            } else if (viewId === 'account' && currentUser) {
+                loadUserDashboardData(currentUser.email);
+            }
+        }
+
+        // Zeigt ein maßgeschneidertes modales Fenster
+        function showModal({ title, desc, icon, iconColorClass, bgClass, actions }) {
+            const modal = document.getElementById('custom-modal');
+            const iconContainer = document.getElementById('modal-icon-container');
+            const titleElem = document.getElementById('modal-title');
+            const descElem = document.getElementById('modal-desc');
+            const actionsContainer = document.getElementById('modal-actions');
+
+            iconContainer.className = `mx-auto w-12 h-12 rounded-full flex items-center justify-center ${bgClass}`;
+            iconContainer.innerHTML = `<i data-lucide="${icon}" class="w-6 h-6 ${iconColorClass}"></i>`;
+            titleElem.textContent = title;
+            descElem.textContent = desc;
+            
+            actionsContainer.innerHTML = '';
+            actions.forEach(act => {
+                const btn = document.createElement('button');
+                btn.className = `flex-1 py-2 px-4 rounded-xl text-xs font-bold transition ${act.class}`;
+                btn.textContent = act.label;
+                btn.onclick = () => {
+                    modal.classList.add('hidden');
+                    if (act.onClick) act.onClick();
+                };
+                actionsContainer.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // Toast Benachrichtigung
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2500);
+        }
+
+        // Sucht nach eingegebenem Code
+        function handleSearch(e) {
+            e.preventDefault();
+            const code = document.getElementById('search-code').value.toUpperCase().trim();
+            loadVoucher(code);
+        }
+
+        // Überprüft, ob der Gutschein älter als 7 Tage eingelöst ist und löscht ihn ggf.
+        function checkVoucherExpiry(code, voucher) {
+            if (voucher.status === 'Eingelöst' && voucher.timestampRedeemed) {
+                const redeemedTime = new Date(voucher.timestampRedeemed).getTime();
+                const now = new Date().getTime();
+                const oneWeekMs = 7 * 24 * 60 * 60 * 1000; // 7 Tage in Millisekunden
+
+                if (now - redeemedTime > oneWeekMs) {
+                    db.ref(`vouchers/${code}`).remove();
+                    return true; // Ist abgelaufen & gelöscht
+                }
+            }
+            return false;
+        }
+
+        // Gutscheindaten aus Firebase laden
+        function loadVoucher(code) {
+            db.ref(`vouchers/${code}`).once('value').then((snapshot) => {
+                const voucher = snapshot.val();
+
+                if (voucher) {
+                    const isExpired = checkVoucherExpiry(code, voucher);
+                    if (isExpired) {
+                        showExpiredModal(code);
+                        return;
+                    }
+
+                    currentVoucherCode = code;
+                    
+                    // Details setzen
+                    document.getElementById('result-display-code').textContent = `CODE: ${code}`;
+                    document.getElementById('result-display-name').textContent = voucher.name;
+                    document.getElementById('result-display-wert').textContent = voucher.wert;
+                    document.getElementById('result-display-schenkender').textContent = voucher.schenkender;
+                    document.getElementById('result-display-ablauf').textContent = voucher.ablauf;
+
+                    // Design anpassen basierend auf dem gewählten Farbverlauf
+                    const card = document.getElementById('result-card-outer');
+                    card.className = card.className.replace(/gradient-\w+/g, '');
+                    card.classList.add(voucher.background || 'gradient-emerald');
+
+                    // Badge konfigurieren
+                    const badge = document.getElementById('result-badge');
+                    const redeemBtn = document.getElementById('btn-redeem');
+                    const receiptBtn = document.getElementById('btn-view-receipt');
+                    const redeemedTimeBlock = document.getElementById('result-redeemed-time');
+                    const redeemedTimeSpan = document.getElementById('redeemed-time-span');
+
+                    // NEU: Handhabung des Freigabestatus
+                    if (voucher.status === 'Eingelöst') {
+                        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                        badge.innerHTML = '<i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Eingelöst';
+                        
+                        redeemBtn.disabled = true;
+                        redeemBtn.className = 'w-full py-3 px-4 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed flex items-center justify-center gap-2 border border-slate-700/50';
+                        redeemBtn.innerHTML = '<i data-lucide="slash" class="w-5 h-5"></i> Bereits eingelöst';
+                        
+                        receiptBtn.classList.remove('hidden');
+                        redeemedTimeBlock.classList.remove('hidden');
+                        redeemedTimeSpan.textContent = voucher.zeit || 'Unbekannt';
+                    } else if (voucher.status === 'Wartet auf Freigabe') {
+                        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                        badge.innerHTML = '<i data-lucide="clock" class="w-3.5 h-3.5"></i> Wartet auf Freigabe';
+                        
+                        // Wenn der angemeldete User der Empfänger ist, kann er freigeben
+                        if (currentUser && currentUser.email.toLowerCase() === voucher.empfaenger?.toLowerCase()) {
+                            redeemBtn.disabled = false;
+                            redeemBtn.className = 'w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-neon-blue';
+                            redeemBtn.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5"></i> Gutschein annehmen & freigeben';
+                            redeemBtn.onclick = () => approveVoucher(code);
+                        } else {
+                            redeemBtn.disabled = true;
+                            redeemBtn.className = 'w-full py-3 px-4 bg-slate-800 text-slate-500 font-bold rounded-xl cursor-not-allowed flex items-center justify-center gap-2 border border-slate-700/50';
+                            redeemBtn.innerHTML = '<i data-lucide="lock" class="w-5 h-5"></i> Empfänger-Freigabe erforderlich';
+                        }
+                        
+                        receiptBtn.classList.add('hidden');
+                        redeemedTimeBlock.classList.add('hidden');
+                    } else {
+                        badge.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                        badge.innerHTML = '<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Gültig';
+                        
+                        redeemBtn.disabled = false;
+                        redeemBtn.className = 'w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold rounded-xl active:scale-[0.98] transition flex items-center justify-center gap-2 shadow-neon';
+                        redeemBtn.innerHTML = '<i data-lucide="gift" class="w-5 h-5"></i> Gutschein einlösen';
+                        // Standard Onclick zurücksetzen
+                        redeemBtn.onclick = redeemCurrentVoucher;
+                        
+                        receiptBtn.classList.add('hidden');
+                        redeemedTimeBlock.classList.add('hidden');
+                    }
+
+                    showView('result');
+                    lucide.createIcons();
+                } else {
+                    showNotFoundModal(code);
+                }
+            }).catch((err) => {
+                console.error("Fehler beim Abrufen aus Firebase:", err);
+                showToast("Fehler bei der Serververbindung.");
+            });
+        }
+
+        // Gutschein freigeben / annehmen
+        function approveVoucher(code) {
+            db.ref(`vouchers/${code}`).update({
+                status: 'Gültig'
+            }).then(() => {
+                showToast('Gutschein freigegeben!');
+                loadVoucher(code);
+            }).catch((err) => {
+                console.error(err);
+                showToast('Fehler bei der Freigabe.');
+            });
+        }
+
+        function showExpiredModal(code) {
+            showModal({
+                title: 'Gutschein archiviert & gelöscht',
+                desc: `Der Gutschein "${code}" wurde bereits vor mehr als einer Woche eingelöst und daher zum Schutz deiner Daten dauerhaft vom Server gelöscht.`,
+                icon: 'trash-2',
+                iconColorClass: 'text-rose-400',
+                bgClass: 'bg-rose-500/10',
+                actions: [
+                    { label: 'Verstanden', class: 'bg-slate-800 text-white hover:bg-slate-700', onClick: () => showView('home') }
+                ]
+            });
+        }
+
+        function showNotFoundModal(code) {
+            showModal({
+                title: 'Code ungültig',
+                desc: `Der Gutscheincode "${code}" existiert nicht auf dem Server. Möchtest du ihn jetzt anlegen?`,
+                icon: 'alert-triangle',
+                iconColorClass: 'text-amber-400',
+                bgClass: 'bg-amber-500/10',
+                actions: [
+                    { label: 'Abbrechen', class: 'bg-slate-800 text-white hover:bg-slate-700' },
+                    { label: 'Jetzt erstellen', class: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950', onClick: () => {
+                        document.getElementById('add-code').value = code;
+                        showView('add');
+                    }}
+                ]
+            });
+        }
+
+        // Neuen Gutschein in Firebase Realtime Database anlegen
+        function handleCreate(e) {
+            e.preventDefault();
+
+            const code = document.getElementById('add-code').value.toUpperCase().replace(/\s+/g, '-').trim();
+            const name = document.getElementById('add-name').value.trim();
+            const wert = document.getElementById('add-wert').value.trim();
+            const schenkender = document.getElementById('add-schenkender').value.trim();
+            const ablauf = document.getElementById('add-ablauf').value.trim();
+            const background = document.querySelector('input[name="gradient"]:checked').value;
+            const empfaenger = document.getElementById('add-empfaenger').value.trim();
+
+            // Wenn ein Empfänger definiert ist, wartet der Gutschein erst auf Freigabe
+            const startStatus = empfaenger ? 'Wartet auf Freigabe' : 'Gültig';
+
+            const newVoucher = {
+                name,
+                wert,
+                status: startStatus,
+                ablauf,
+                schenkender,
+                background,
+                empfaenger: empfaenger || null,
+                creatorEmail: currentUser ? currentUser.email : null,
+                dateCreated: new Date().toISOString()
+            };
+
+            // In Firebase speichern
+            db.ref(`vouchers/${code}`).set(newVoucher).then(() => {
+                e.target.reset();
+
+                showModal({
+                    title: 'Erfolgreich erstellt!',
+                    desc: `Der Gutschein "${code}" wurde sicher in der Cloud gespeichert.${empfaenger ? ' Der Empfänger muss ihn nun im Account freigeben.' : ''}`,
+                    icon: 'check-circle',
+                    iconColorClass: 'text-emerald-400',
+                    bgClass: 'bg-emerald-500/10',
+                    actions: [
+                        { label: 'Teilen & Exportieren', class: 'bg-slate-800 text-white hover:bg-slate-700', onClick: () => {
+                            currentVoucherCode = code;
+                            showView('share');
+                        }},
+                        { label: 'Gutschein anzeigen', class: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950', onClick: () => {
+                            loadVoucher(code);
+                        }}
+                    ]
+                });
+            }).catch((error) => {
+                console.error("Speicherfehler:", error);
+                showToast("Fehler beim Speichern in der Cloud.");
+            });
+        }
+
+        // Aktuellen Gutschein in Firebase einlösen
+        function redeemCurrentVoucher() {
+            if (!currentVoucherCode) return;
+
+            showModal({
+                title: 'Gutschein einlösen?',
+                desc: 'Möchten Sie den Gutschein wirklich einlösen? Dieser Schritt entwertet die Karte und speichert die Einlösezeit.',
+                icon: 'help-circle',
+                iconColorClass: 'text-emerald-400',
+                bgClass: 'bg-emerald-500/10',
+                actions: [
+                    { label: 'Abbrechen', class: 'bg-slate-800 text-white hover:bg-slate-700' },
+                    { label: 'Ja, einlösen!', class: 'bg-gradient-to-r from-rose-500 to-red-600 text-white hover:from-rose-400 hover:to-red-500', onClick: () => {
+                        const dateNow = new Date();
+                        const formattedDate = `${String(dateNow.getDate()).padStart(2, '0')}.${String(dateNow.getMonth() + 1).padStart(2, '0')}.${dateNow.getFullYear()} – ${String(dateNow.getHours()).padStart(2, '0')}:${String(dateNow.getMinutes()).padStart(2, '0')}:${String(dateNow.getSeconds()).padStart(2, '0')}`;
+                        
+                        const updates = {
+                            status: 'Eingelöst',
+                            zeit: formattedDate,
+                            timestampRedeemed: dateNow.toISOString()
+                        };
+
+                        db.ref(`vouchers/${currentVoucherCode}`).update(updates).then(() => {
+                            showToast('Gutschein erfolgreich eingelöst!');
+                            loadVoucher(currentVoucherCode);
+                        }).catch((err) => {
+                            console.error("Fehler beim Einlösen:", err);
+                            showToast("Verbindungsfehler beim Einlösen.");
+                        });
+                    }}
+                ]
+            });
+        }
+
+        // ================= AUTHENTICATION & LOGIN LOGIK =================
+
+        function toggleAuthMode() {
+            isSignUpMode = !isSignUpMode;
+            document.getElementById('auth-title').textContent = isSignUpMode ? 'Account registrieren' : 'Mein Account';
+            document.getElementById('btn-auth-submit').innerHTML = isSignUpMode 
+                ? '<i data-lucide="user-plus" class="w-5 h-5"></i> Registrieren' 
+                : '<i data-lucide="log-in" class="w-5 h-5"></i> Einloggen';
+            document.getElementById('btn-toggle-auth').textContent = isSignUpMode 
+                ? 'Bereits registriert? Hier einloggen' 
+                : 'Noch kein Account? Jetzt registrieren';
+            lucide.createIcons();
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+
+            if (isSignUpMode) {
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        showToast("Registrierung erfolgreich!");
+                    })
+                    .catch((error) => {
+                        showModal({
+                            title: 'Registrierungsfehler',
+                            desc: error.message,
+                            icon: 'x-circle',
+                            iconColorClass: 'text-rose-400',
+                            bgClass: 'bg-rose-500/10',
+                            actions: [{ label: 'Schließen', class: 'bg-slate-800 text-white hover:bg-slate-700' }]
+                        });
+                    });
+            } else {
+                auth.signInWithEmailAndPassword(email, password)
+                    .then((userCredential) => {
+                        showToast("Erfolgreich eingeloggt!");
+                    })
+                    .catch((error) => {
+                        showModal({
+                            title: 'Login-Fehler',
+                            desc: error.message,
+                            icon: 'x-circle',
+                            iconColorClass: 'text-rose-400',
+                            bgClass: 'bg-rose-500/10',
+                            actions: [{ label: 'Schließen', class: 'bg-slate-800 text-white hover:bg-slate-700' }]
+                        });
+                    });
+            }
+        }
+
+        function handleLogout() {
+            auth.signOut().then(() => {
+                showToast("Ausgeloggt.");
+            });
+        }
+
+        function updateAuthUI(user) {
+            const authBox = document.getElementById('auth-box');
+            const dashboardBox = document.getElementById('dashboard-box');
+            const navText = document.getElementById('nav-account-text');
+
+            if (user) {
+                authBox.classList.add('hidden');
+                dashboardBox.classList.remove('hidden');
+                document.getElementById('user-display-email').textContent = user.email;
+                navText.textContent = user.email.split('@')[0]; // Zeigt Nickname in Nav
+            } else {
+                authBox.classList.remove('hidden');
+                dashboardBox.classList.add('hidden');
+                navText.textContent = 'Mein Account';
+            }
+        }
+
+        // Dashboard-Daten laden (Erhaltene und Erstellte Gutscheine)
+        function loadUserDashboardData(userEmail) {
+            const receivedList = document.getElementById('dashboard-received-list');
+            const sentList = document.getElementById('dashboard-sent-list');
+
+            db.ref('vouchers').on('value', (snapshot) => {
+                receivedList.innerHTML = '';
+                sentList.innerHTML = '';
+
+                let receivedCount = 0;
+                let sentCount = 0;
+
+                snapshot.forEach((childSnapshot) => {
+                    const code = childSnapshot.key;
+                    const voucher = childSnapshot.val();
+
+                    // 1. Gutschein erhalten? (empfaenger entspricht dem User)
+                    if (voucher.empfaenger && voucher.empfaenger.toLowerCase() === userEmail.toLowerCase()) {
+                        receivedCount++;
+                        const card = createDashboardCard(code, voucher, true);
+                        receivedList.appendChild(card);
+                    }
+
+                    // 2. Gutschein erstellt? (creatorEmail entspricht dem User)
+                    if (voucher.creatorEmail && voucher.creatorEmail.toLowerCase() === userEmail.toLowerCase()) {
+                        sentCount++;
+                        const card = createDashboardCard(code, voucher, false);
+                        sentList.appendChild(card);
+                    }
+                });
+
+                if (receivedCount === 0) {
+                    receivedList.innerHTML = '<p class="text-xs text-slate-500 text-center italic py-2">Noch keine Gutscheine für dich erhalten.</p>';
+                }
+                if (sentCount === 0) {
+                    sentList.innerHTML = '<p class="text-xs text-slate-500 text-center italic py-2">Du hast noch keine Gutscheine verschenkt.</p>';
+                }
+                lucide.createIcons();
+            });
+        }
+
+        // Element für das Dashboard erstellen
+        function createDashboardCard(code, voucher, isReceived) {
+            const div = document.createElement('div');
+            div.className = 'p-3 bg-slate-950/40 rounded-xl border border-slate-800 flex justify-between items-center text-xs';
+            
+            let statusText = voucher.status;
+            let statusClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+
+            if (voucher.status === 'Wartet auf Freigabe') {
+                statusClass = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+            } else if (voucher.status === 'Eingelöst') {
+                statusClass = 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+            }
+
+            const leftSection = `
+                <div>
+                    <span class="font-extrabold text-white tracking-wider block">${code}</span>
+                    <span class="text-[11px] text-slate-400 font-semibold block">${voucher.name}</span>
+                    <span class="text-[10px] text-slate-500">${isReceived ? 'Von: ' + voucher.schenkender : 'An: ' + (voucher.empfaenger || 'Unbekannt')}</span>
+                </div>
+            `;
+
+            let actionButton = '';
+            if (isReceived && voucher.status === 'Wartet auf Freigabe') {
+                actionButton = `
+                    <button onclick="approveVoucher('${code}')" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg transition text-[10px] flex items-center gap-1">
+                        <i data-lucide="check" class="w-3 h-3"></i> Freigeben
+                    </button>
+                `;
+            } else {
+                actionButton = `
+                    <button onclick="loadVoucher('${code}')" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg transition">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                `;
+            }
+
+            div.innerHTML = `
+                <div class="flex gap-3 items-center">
+                    ${leftSection}
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wider ${statusClass}">${statusText}</span>
+                    ${actionButton}
+                </div>
+            `;
+            return div;
+        }
+
+        // ================= ENDE ACCOUNT LOGIK =================
+
+        // Teilen-Seite vorbereiten
+        function setupSharePage() {
+            const cleanUrl = window.location.href.split('?')[0];
+            const shareUrl = `${cleanUrl}?code=${currentVoucherCode}`;
+
+            document.getElementById('share-link').value = shareUrl;
+
+            // QR Code erzeugen
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            qrGenerator = new QRCode(qrContainer, {
+                text: shareUrl,
+                width: 140,
+                height: 140,
+                colorDark : "#020617",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+
+            // Firebase-Daten für Mail-Inhalt holen
+            db.ref(`vouchers/${currentVoucherCode}`).once('value').then((snapshot) => {
+                const voucher = snapshot.val();
+                if (voucher) {
+                    const emailText = `Hallo!\n\nDu hast einen persönlichen SelfBox Gutschein erhalten:\n\nLeistung: "${voucher.name}"\nBeschreibung/Wert: ${voucher.wert}\nSchenkende/r: ${voucher.schenkender}\nAblaufdatum: ${voucher.ablauf}\n\nÖffne diesen Link, um deinen Gutschein einzulösen:\n${shareUrl}\n\nDein Code lautet: ${currentVoucherCode}\n\nHinweis: Der Gutschein wird 1 Woche nach dem Einlösen automatisch gelöscht.\n\nViel Spaß!`;
+                    document.getElementById('share-email').value = emailText;
+                }
+            });
+        }
+
+        // Quittungs-Seite vorbereiten
+        function setupReceiptPage() {
+            db.ref(`vouchers/${currentVoucherCode}`).once('value').then((snapshot) => {
+                const voucher = snapshot.val();
+                if (voucher) {
+                    document.getElementById('receipt-date').textContent = voucher.zeit || 'Gerade eben';
+                    document.getElementById('receipt-code').textContent = currentVoucherCode;
+                    document.getElementById('receipt-schenkender').textContent = voucher.schenkender;
+                    document.getElementById('receipt-ablauf').textContent = voucher.ablauf;
+                    document.getElementById('receipt-name').textContent = voucher.name;
+                    document.getElementById('receipt-wert').textContent = voucher.wert;
+                }
+            });
+        }
+
+        // Text kopieren mit Fallback
+        function copyToClipboard(inputId) {
+            const input = document.getElementById(inputId);
+            input.select();
+            input.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Erfolgreich kopiert!');
+        }
+
+        // PDF-Ticket generieren (DIN A5 Querformat) komplett lokal im Browser
+        function generatePDFTicket() {
+            const { jsPDF } = window.jspdf;
+
+            db.ref(`vouchers/${currentVoucherCode}`).once('value').then((snapshot) => {
+                const voucher = snapshot.val();
+                if (!voucher) return;
+
+                // A5 Landscape: Breite 210mm, Höhe 148mm
+                const doc = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a5'
+                });
+
+                const width = 210;
+                const height = 148;
+
+                // Hintergrundverlauf zeichnen
+                let startColor = [16, 185, 129]; // Emerald standard
+                let endColor = [5, 150, 105];
+
+                if (voucher.background === 'gradient-indigo') {
+                    startColor = [99, 102, 241];
+                    endColor = [79, 70, 229];
+                } else if (voucher.background === 'gradient-rose') {
+                    startColor = [244, 63, 94];
+                    endColor = [225, 29, 72];
+                } else if (voucher.background === 'gradient-amber') {
+                    startColor = [245, 158, 11];
+                    endColor = [217, 119, 6];
+                } else if (voucher.background === 'gradient-violet') {
+                    startColor = [139, 92, 246];
+                    endColor = [124, 58, 237];
+                }
+
+                for (let i = 0; i < height; i++) {
+                    const ratio = i / height;
+                    const r = Math.round(startColor[0] * (1 - ratio) + endColor[0] * ratio);
+                    const g = Math.round(startColor[1] * (1 - ratio) + endColor[1] * ratio);
+                    const b = Math.round(startColor[2] * (1 - ratio) + endColor[2] * ratio);
+                    doc.setFillColor(r, g, b);
+                    doc.rect(0, i, width, 1, 'F');
+                }
+
+                // Elegante Zierlinien
+                doc.setDrawColor(255, 255, 255);
+                doc.setLineWidth(0.8);
+                doc.rect(6, 6, width - 12, height - 12);
+                doc.setLineWidth(0.2);
+                doc.rect(8, 8, width - 16, height - 16);
+
+                // Typografie und Inhalte
+                doc.setTextColor(255, 255, 255);
+                
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(22);
+                doc.text("SelfBox Gutschein", width / 2, 25, { align: 'center' });
+                
+                doc.setDrawColor(255, 255, 255);
+                doc.setLineWidth(0.5);
+                doc.line(width / 2 - 30, 29, width / 2 + 30, 29);
+
+                doc.setFontSize(18);
+                doc.text(voucher.name, width / 2, 45, { align: 'center' });
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(12);
+                doc.text(`Wert: ${voucher.wert}`, width / 2, 60, { align: 'center' });
+                doc.text(`Schenkende/r: ${voucher.schenkender}`, width / 2, 70, { align: 'center' });
+                doc.text(`Gültig bis: ${voucher.ablauf}`, width / 2, 80, { align: 'center' });
+
+                // Code Kasten
+                doc.setFillColor(0, 0, 0, 0.2);
+                doc.roundedRect(width / 2 - 40, 92, 80, 14, 3, 3, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.text(`CODE: ${currentVoucherCode}`, width / 2, 101, { align: 'center' });
+
+                // QR-Code einbetten
+                const qrImage = document.querySelector('#qrcode img');
+                if (qrImage) {
+                    const qrSrc = qrImage.src;
+                    doc.setFillColor(255, 255, 255);
+                    doc.roundedRect(width - 48, height - 48, 38, 38, 2, 2, 'F');
+                    doc.addImage(qrSrc, 'PNG', width - 46, height - 46, 34, 34);
+                    
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8);
+                    doc.text("HIER EINLÖSEN", width - 29, height - 8, { align: 'center' });
+                }
+
+                doc.setFont('helvetica', 'italic');
+                doc.setFontSize(7);
+                doc.text("Automatischer Löschschutz: Gutscheine werden 1 Woche nach Einlösung vom Server entfernt.", 12, height - 12);
+
+                doc.save(`Gutschein_${currentVoucherCode}.pdf`);
+                showToast('PDF-Ticket erfolgreich heruntergeladen!');
+            });
+        }
+    </script>
+</body>
+</html>
